@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import useDebounce from "./hooks/useDebounce";
 
 const initData = [
   { id: 1, name: "John" },
@@ -14,22 +15,13 @@ const cleanStr = (str: string) => str.trim().toLowerCase();
 
 function App() {
   const [searchInput, setSearchInput] = useState("");
-  const [debouncedInput, setDebouncedInput] = useState(searchInput);
+  const debouncedInput = useDebounce(searchInput, 2000)
 
   const filteredData = useMemo(() => {
     return initData.filter((i) =>
       cleanStr(i.name).includes(cleanStr(debouncedInput))
     );
   }, [debouncedInput]);
-
-  useEffect(()=>{
-    let timer = setTimeout(()=>{
-      setDebouncedInput(searchInput)
-    },300)
-    return (() => {
-      clearTimeout(timer)
-    })
-  },[searchInput])
 
   return (
     <div className="m-2">
